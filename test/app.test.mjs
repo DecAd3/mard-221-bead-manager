@@ -44,6 +44,8 @@ test('all six sections navigate and 221 colors render without runtime errors', a
   const a = await app(t);
   assert.equal(a.w.MARD_COLORS.length, 221);
   assert.equal(new Set(a.w.MARD_COLORS.map(c => c.code)).size, 221);
+  assert.equal(Object.keys(a.saved().opening).length, 221);
+  assert.ok(Object.values(a.saved().opening).every(quantity => quantity === 1000));
   for (const view of ['guide', 'warehouse', 'calculator', 'dashboard', 'restock', 'palette']) {
     a.click(`[data-view="${view}"]`);
     assert.ok(a.$(`#view-${view}`).classList.contains('active'));
@@ -126,16 +128,30 @@ test('backup round-trip restores data and invalid JSON preserves current state',
 test('calculator rejects missing color and zero quantity; reset respects cancellation', async t => {
   const a = await app(t);
   a.click('#confirm-record');
-  assert.equal(a.saved(), null);
+  assert.equal(a.saved().ledger.length, 0);
   a.click('#palette-grid [data-pick-color="A1"]');
   a.input('#calc-quantity', '0');
   a.click('#confirm-record');
-  assert.equal(a.saved(), null);
+  assert.equal(a.saved().ledger.length, 0);
   a.input('[data-opening-code="A1"]', '500', 'change');
   a.w.confirm = () => false;
   a.click('#reset-btn');
   assert.equal(a.inventory('A1').current, 500);
   a.w.confirm = () => true;
   a.click('#reset-btn');
-  assert.equal(a.inventory('A1').current, 0);
+  assert.equal(a.inventory('A1').current, 1000);
+});
+
+test('default migration preserves existing opening values, zero stock and ledger', async t => {
+  const saved = JSON.stringify({ opening: { A1: 250, A2: 0 }, ledger: [
+    { id: 'existing', code: 'A1', type: 'use', quantity: 50, date: '2026-10-09', createdAt: '2026-10-09' },
+  ], warningValue: 30 });
+  const a = await app(t, saved);
+  assert.equal(a.inventory('A1').current, 200);
+  assert.equal(a.inventory('A2').current, 0);
+  assert.equal(a.inventory('B1').current, 1000);
+  assert.equal(a.saved().ledger.length, 1);
+  const reloaded = await app(t, a.w.localStorage.getItem(key));
+  assert.equal(reloaded.inventory('A1').current, 200);
+  assert.equal(reloaded.inventory('A2').current, 0);
 });

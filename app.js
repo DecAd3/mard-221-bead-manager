@@ -1,6 +1,7 @@
 const STORAGE_KEY = "mard-bead-manager-v1";
 const DAILY_TASK_STORAGE_KEY = "mard-earth-online-v1";
 const DEFAULT_WARNING_VALUE = 30;
+const DEFAULT_OPENING_QUANTITY = 1000;
 const GROUPS = ["A", "B", "C", "D", "E", "F", "G", "H", "M"];
 
 let COLORS = [];
@@ -1028,6 +1029,17 @@ function loadState() {
   }
 }
 
+function fillDefaultOpening() {
+  let changed = false;
+  for (const { code } of COLORS) {
+    if (state.opening[code] === undefined || state.opening[code] === null || state.opening[code] === "") {
+      state.opening[code] = DEFAULT_OPENING_QUANTITY;
+      changed = true;
+    }
+  }
+  if (changed) saveState();
+}
+
 function saveState() {
   try {
     localStorage.setItem(
@@ -1776,12 +1788,12 @@ async function importData(file) {
 }
 
 function resetData() {
-  if (!confirm("确定要清空所有期初库存和记录吗？此操作不可撤销。")) return;
+  if (!confirm("确定要将全部期初库存恢复为 1000 并清空记录吗？此操作不可撤销。")) return;
   state.opening = {};
   state.ledger = [];
-  saveState();
+  fillDefaultOpening();
   renderAll();
-  showToast("数据已清空");
+  showToast("记录已清空，期初库存已恢复为 1000");
 }
 
 function bindEvents() {
@@ -2199,6 +2211,7 @@ async function init() {
     showToast("色卡数据加载失败，请通过本地服务器打开");
     return;
   }
+  fillDefaultOpening();
   bindEvents();
   renderAll();
   renderPatternResults();
