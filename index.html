@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MARD 221 拼豆管理</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="lucide.min.js" defer></script>
+    <script src="palette.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body class="home-mode">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <strong>MARD 221</strong>
+          <span>拼豆库存管理</span>
+        </div>
+      </div>
+
+      <nav class="tabs" id="tabs" aria-label="页面导航">
+        <button class="tab active" data-view="guide"><i data-lucide="book-open"></i>使用指南</button>
+        <button class="tab" data-view="warehouse"><i data-lucide="warehouse"></i>仓库</button>
+        <button class="tab" data-view="calculator"><i data-lucide="calculator"></i>计算器</button>
+        <button class="tab" data-view="dashboard"><i data-lucide="chart-no-axes-combined"></i>拼豆里程</button>
+        <button class="tab" data-view="restock"><i data-lucide="shopping-basket"></i>补货清单</button>
+        <button class="tab" data-view="palette"><i data-lucide="palette"></i>色卡</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-button home-button" id="home-btn" title="返回欢迎页">
+          <i data-lucide="arrow-left"></i>
+          <span>欢迎</span>
+        </button>
+        <button class="icon-button" id="export-btn" title="导出备份">
+          <i data-lucide="download"></i>
+          <span>备份</span>
+        </button>
+        <button class="icon-button" id="import-btn" title="导入备份">
+          <i data-lucide="upload"></i>
+          <span>导入</span>
+        </button>
+        <button class="icon-button danger" id="reset-btn" title="清空数据">
+          <i data-lucide="rotate-ccw"></i>
+          <span>重置</span>
+        </button>
+        <input type="file" id="import-file" accept=".json,application/json" hidden />
+      </div>
+    </header>
+
+    <main class="app-main">
+      <section class="view active" id="view-welcome">
+        <div class="welcome-hero">
+          <div>
+            <span class="eyebrow">欢迎使用</span>
+            <h1>MARD 221 拼豆管理</h1>
+            <p>
+              先设置期初库存，再按单次拼图记录用豆。库存、补货清单和拼豆里程会沿着同一条记录自动更新。
+            </p>
+            <div class="welcome-actions">
+              <button class="primary-button" data-guide-go="guide">
+                <i data-lucide="book-open"></i>
+                从使用指南开始
+              </button>
+              <button class="secondary-button" data-guide-go="warehouse">
+                <i data-lucide="warehouse"></i>
+                设置库存
+              </button>
+              <button class="ghost-button" data-guide-go="calculator">
+                <i data-lucide="calculator"></i>
+                直接记录用豆
+              </button>
+            </div>
+          </div>
+          <div class="welcome-stat">
+            <span class="welcome-stat-label">MARD 色号</span>
+            <strong>221</strong>
+            <small>标准色卡总色数</small>
+          </div>
+        </div>
+
+        <div class="welcome-features">
+          <button class="welcome-card" type="button" data-guide-go="guide">
+            <i data-lucide="book-open"></i>
+            <div>
+              <h2>使用指南</h2>
+              <p>先了解推荐动线、手机端打开方法和数据保存注意事项。</p>
+            </div>
+            <i data-lucide="arrow-right"></i>
+          </button>
+          <button class="welcome-card" type="button" data-guide-go="warehouse">
+            <i data-lucide="boxes"></i>
+            <div>
+              <h2>仓库管理</h2>
+              <p>建立 221 色的期初库存，按字母分类查看当前数量和状态。</p>
+            </div>
+            <i data-lucide="arrow-right"></i>
+          </button>
+          <button class="welcome-card" type="button" data-guide-go="calculator">
+            <i data-lucide="calculator"></i>
+            <div>
+              <h2>软件式计算器</h2>
+              <p>单次确认保存，支持拼接多色批量导入和快捷数量。</p>
+            </div>
+            <i data-lucide="arrow-right"></i>
+          </button>
+          <button class="welcome-card" type="button" data-guide-go="dashboard">
+            <i data-lucide="chart-no-axes-combined"></i>
+            <div>
+              <h2>拼豆里程</h2>
+              <p>记录一段时间后，查看拼图数量、用豆量、增补量和成本。</p>
+            </div>
+            <i data-lucide="arrow-right"></i>
+          </button>
+          <button class="welcome-card" type="button" data-guide-go="restock">
+            <i data-lucide="shopping-basket"></i>
+            <div>
+              <h2>自动补货清单</h2>
+              <p>低于或等于预警值的颜色自动集中，点击即可带回增补。</p>
+            </div>
+            <i data-lucide="arrow-right"></i>
+          </button>
+          <button class="welcome-card" type="button" data-guide-go="palette">
+            <i data-lucide="palette"></i>
+            <div>
+              <h2>色卡</h2>
+              <p>查询 221 色色号、HEX 和颜色标签，点击色块带入计算器。</p>
+            </div>
+            <i data-lucide="arrow-right"></i>
+          </button>
+        </div>
+
+        <div class="welcome-note">
+          <i data-lucide="shield-check"></i>
+          <span>当前版本不需要服务器，数据保存在浏览器本地。换设备或清理浏览器前，请先导出备份。</span>
+        </div>
+      </section>
+
+      <section class="view" id="view-warehouse">
+        <div class="view-head">
+          <div>
+            <span class="eyebrow">第 1 步 · 建立库存</span>
+            <h1>仓库</h1>
+            <p>先填写期初库存，后续用豆和增补都会从这里自动增减。</p>
+          </div>
+          <div class="view-head-actions">
+            <button class="secondary-button" id="warning-settings-btn">
+              <i data-lucide="bell-ring"></i>
+              设置预警阈值
+            </button>
+            <button class="primary-button" id="opening-import-btn">
+              <i data-lucide="clipboard-paste"></i>
+              批量导入期初
+            </button>
+          </div>
+        </div>
+        <div class="metric-grid" id="warehouse-metrics"></div>
+        <div class="toolbar">
+          <label class="search-box">
+            <i data-lucide="search"></i>
+            <input id="warehouse-search" type="search" placeholder="搜索色号，例如 A1" />
+          </label>
+          <div class="chip-row" id="warehouse-groups"></div>
+        </div>
+        <div class="table-shell">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>色号</th>
+                <th>分类</th>
+                <th>颜色</th>
+                <th>期初库存</th>
+                <th>累计变动</th>
+                <th>当前库存</th>
+                <th>预警值</th>
+                <th>状态</th>
+                <th>建议补充</th>
+              </tr>
+            </thead>
+            <tbody id="warehouse-body"></tbody>
+          </table>
+        </div>
+        <section class="flow-next" aria-label="下一步">
+          <div class="flow-next-copy">
+            <span class="eyebrow">下一步</span>
+            <h2>库存准备好后，去计算器记录第一张图</h2>
+            <p>每确认一条记录，仓库数量、拼豆里程和补货判断都会同步更新。</p>
+          </div>
+          <div class="flow-next-actions">
+            <button class="primary-button" data-guide-go="calculator">
+              <i data-lucide="calculator"></i>
+              去计算器
+            </button>
+            <button class="ghost-button" data-guide-go="guide">
+              <i data-lucide="book-open"></i>
+              查看指南
+            </button>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="view-calculator">
+        <div class="view-head">
+          <div>
+            <span class="eyebrow">第 2 步 · 记录用豆</span>
+            <h1>计算器</h1>
+            <p>选择颜色和数量，确认后立即保存并更新仓库。单张图色号多时使用批量导入。</p>
+          </div>
+          <button class="secondary-button" id="ledger-import-btn">
+            <i data-lucide="clipboard-paste"></i>
+            批量导入
+          </button>
+        </div>
+
+        <div class="calculator-layout">
+          <section class="panel form-panel">
+            <div class="segmented" id="calculator-type">
+              <button class="active" data-type="use"><i data-lucide="minus-circle"></i>拼豆用</button>
+              <button data-type="add"><i data-lucide="plus-circle"></i>后续增补</button>
+            </div>
+
+            <div class="form-grid">
+              <label class="field">
+                <span>日期</span>
+                <input type="date" id="calc-date" />
+              </label>
+              <label class="field">
+                <span id="project-label">拼图名称</span>
+                <input type="text" id="calc-project" placeholder="例如：小猫挂件" />
+              </label>
+              <div class="field span-2 color-field">
+                <span>色号</span>
+                <div class="color-picker">
+                  <div class="selected-color" id="selected-color">
+                    <span class="swatch empty"></span>
+                    <span class="selected-color-text">未选择</span>
+                  </div>
+                  <div class="color-search-box">
+                    <i data-lucide="search"></i>
+                    <input
+                      type="text"
+                      id="color-search"
+                      placeholder="输入色号搜索，例如 A1"
+                      autocomplete="off"
+                    />
+                  </div>
+                  <div class="color-options hidden" id="color-options"></div>
+                </div>
+              </div>
+              <label class="field">
+                <span>数量</span>
+                <input type="number" id="calc-quantity" min="0" step="1" placeholder="输入数量" />
+              </label>
+              <div class="field quick-field">
+                <span>快捷数量</span>
+                <div class="quick-buttons">
+                  <button type="button" data-quick-add="500">+500</button>
+                  <button type="button" data-quick-add="1000">+1000</button>
+                  <button type="button" data-quick-add="2000">+2000</button>
+                  <button type="button" data-quick-add="-500">-500</button>
+                  <button type="button" data-quick="clear">清空</button>
+                </div>
+              </div>
+              <label class="field span-2">
+                <span>备注</span>
+                <input type="text" id="calc-note" placeholder="可选" />
+              </label>
+            </div>
+
+            <div class="preview-box" id="calc-preview">
+              <div>
+                <span>当前库存</span>
+                <strong id="preview-before">--</strong>
+              </div>
+              <i data-lucide="arrow-right"></i>
+              <div>
+                <span>记录后库存</span>
+                <strong id="preview-after">--</strong>
+              </div>
+              <div class="preview-state" id="preview-state">请选择色号</div>
+            </div>
+
+            <div class="form-actions">
+              <button class="primary-button" id="confirm-record">
+                <i data-lucide="check"></i>
+                确认记录
+              </button>
+              <button class="ghost-button" id="clear-form">
+                <i data-lucide="eraser"></i>
+                清空表单
+              </button>
+            </div>
+          </section>
+
+          <section class="panel ledger-panel">
+            <div class="panel-head">
+              <div>
+                <h2>最近记录</h2>
+                <span id="ledger-count">0 条</span>
+              </div>
+              <select id="ledger-filter">
+                <option value="all">全部</option>
+                <option value="use">拼豆用</option>
+                <option value="add">后续增补</option>
+              </select>
+            </div>
+            <div class="ledger-list" id="ledger-list"></div>
+          </section>
+        </div>
+        <section class="flow-next" id="calculator-next" aria-label="下一步">
+          <div class="flow-next-copy">
+            <span class="eyebrow">下一步</span>
+            <h2>记录完成后，看看这段时间的拼豆里程</h2>
+            <p>用豆和增补已经自动汇总，可继续查看趋势、排行、成本或补货颜色。</p>
+          </div>
+          <div class="flow-next-actions">
+            <button class="primary-button" data-guide-go="dashboard">
+              <i data-lucide="chart-no-axes-combined"></i>
+              查看拼豆里程
+            </button>
+            <button class="secondary-button" data-guide-go="restock">
+              <i data-lucide="shopping-basket"></i>
+              查看补货清单
+            </button>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="view-pattern">
+        <div class="view-head">
+          <div>
+            <h2 class="section-title">图纸识别</h2>
+            <p>上传拼豆图纸，在本机识别色块并统计 MARD 221 色号用量。图片不会上传或保存。</p>
+          </div>
+        </div>
+
+        <div class="pattern-layout">
+          <section class="panel pattern-upload-panel">
+            <label class="pattern-dropzone" id="pattern-dropzone">
+              <input type="file" id="pattern-file" accept="image/*" hidden />
+              <i data-lucide="image-up"></i>
+              <strong>点击选择图纸，或把图片拖到这里</strong>
+              <span>支持 PNG、JPG、WebP，仅在当前浏览器本地识别</span>
+            </label>
+
+            <div class="pattern-options">
+              <label class="field">
+                <span>识别网格</span>
+                <select id="pattern-step">
+                  <option value="auto">自动检测</option>
+                  <option value="1">1 像素 / 颗</option>
+                  <option value="2">2 像素 / 颗</option>
+                  <option value="4">4 像素 / 颗</option>
+                  <option value="6">6 像素 / 颗</option>
+                  <option value="8">8 像素 / 颗</option>
+                  <option value="10">10 像素 / 颗</option>
+                  <option value="12">12 像素 / 颗</option>
+                  <option value="16">16 像素 / 颗</option>
+                  <option value="20">20 像素 / 颗</option>
+                  <option value="24">24 像素 / 颗</option>
+                  <option value="32">32 像素 / 颗</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>白色背景阈值</span>
+                <input type="number" id="pattern-white-threshold" value="242" min="200" max="255" />
+              </label>
+              <label class="check-field">
+                <input type="checkbox" id="pattern-ignore-white" checked />
+                <span>忽略接近白色的背景</span>
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button class="primary-button" id="analyze-pattern" disabled>
+                <i data-lucide="scan-line"></i>
+                开始识别
+              </button>
+              <button class="ghost-button" id="clear-pattern">
+                <i data-lucide="eraser"></i>
+                清空
+              </button>
+            </div>
+            <p class="import-hint">最佳效果：像素图纸、色块边界清晰、背景纯色。识别结果可修改，再带入计算器。</p>
+          </section>
+
+          <section class="panel pattern-preview-panel">
+            <div class="panel-head">
+              <div>
+                <h2>图片预览</h2>
+                <span id="pattern-file-meta">未选择图片</span>
+              </div>
+            </div>
+            <div class="pattern-canvas-wrap">
+              <canvas id="pattern-canvas"></canvas>
+              <div class="pattern-empty" id="pattern-empty">
+                <i data-lucide="image"></i>
+                <span>上传图纸后在这里预览</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel pattern-results-panel">
+          <div class="panel-head">
+            <div>
+              <h2>识别结果</h2>
+              <span id="pattern-summary">等待识别</span>
+            </div>
+            <div class="guide-card-actions">
+              <button class="secondary-button" id="add-pattern-row" disabled>
+                <i data-lucide="plus"></i>
+                添加一行
+              </button>
+              <button class="secondary-button" id="copy-pattern-results" disabled>
+                <i data-lucide="copy"></i>
+                复制清单
+              </button>
+              <button class="ghost-button" id="download-pattern-csv" disabled>
+                <i data-lucide="download"></i>
+                下载 CSV
+              </button>
+              <button class="primary-button" id="import-pattern-results" disabled>
+                <i data-lucide="calculator"></i>
+                带入计算器
+              </button>
+            </div>
+          </div>
+          <div class="table-shell">
+            <table class="data-table pattern-table">
+              <thead>
+                <tr>
+                  <th>色号</th>
+                  <th>颜色</th>
+                  <th>HEX</th>
+                  <th>数量</th>
+                  <th>占比</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="pattern-results-body">
+                <tr><td colspan="6" class="empty-row">上传图纸后开始识别</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="view-restock">
+        <div class="view-head">
+          <div>
+            <span class="eyebrow">库存维护 · 采购增补</span>
+            <h1>补货清单</h1>
+            <p>当前库存低于或等于设置的预警阈值时，色号会统一显示。</p>
+          </div>
+          <button class="secondary-button" id="restock-warning-settings-btn">
+            <i data-lucide="bell-ring"></i>
+            调整预警阈值
+          </button>
+        </div>
+        <div class="metric-grid" id="restock-metrics"></div>
+        <div class="table-shell">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>色号</th>
+                <th>颜色</th>
+                <th>当前库存</th>
+                <th>预警值</th>
+                <th>状态</th>
+                <th>建议补充</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="restock-body"></tbody>
+          </table>
+        </div>
+        <section class="flow-next" aria-label="下一步">
+          <div class="flow-next-copy">
+            <span class="eyebrow">下一步</span>
+            <h2>补货到手后，直接带回计算器登记</h2>
+            <p>“去增补”会自动带入色号和建议数量，确认后库存立即增加。</p>
+          </div>
+          <div class="flow-next-actions">
+            <button class="primary-button" data-guide-go="calculator">
+              <i data-lucide="plus-circle"></i>
+              开始后续增补
+            </button>
+            <button class="ghost-button" data-guide-go="warehouse">
+              <i data-lucide="warehouse"></i>
+              返回仓库
+            </button>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="view-palette">
+        <div class="view-head">
+          <div>
+            <span class="eyebrow">颜色参考 · 快速查询</span>
+            <h1>色卡</h1>
+            <p>查询 MARD 221 色，点击任意色块会直接把色号带到计算器。</p>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label class="search-box">
+            <i data-lucide="search"></i>
+            <input id="palette-search" type="search" placeholder="搜索色号或 HEX" />
+          </label>
+        </div>
+        <div class="palette-grid" id="palette-grid"></div>
+        <section class="flow-next" aria-label="下一步">
+          <div class="flow-next-copy">
+            <span class="eyebrow">下一步</span>
+            <h2>找到颜色后，直接开始记录</h2>
+            <p>色卡用于核对色号和屏幕参考色，正式用豆仍以计算器确认记录为准。</p>
+          </div>
+          <div class="flow-next-actions">
+            <button class="primary-button" data-guide-go="calculator">
+              <i data-lucide="calculator"></i>
+              打开计算器
+            </button>
+            <button class="ghost-button" data-guide-go="guide">
+              <i data-lucide="book-open"></i>
+              返回使用指南
+            </button>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="view-dashboard">
+        <div class="view-head">
+          <div>
+            <span class="eyebrow">第 3 步 · 回看与复盘</span>
+            <h1>拼豆里程</h1>
+            <p>按时间范围统计拼图、用豆、增补和参考成本。拼图数量按拼图名称去重。</p>
+          </div>
+        </div>
+
+        <div class="dashboard-toolbar">
+          <div class="segmented dashboard-range" id="dashboard-range">
+            <button type="button" data-range="week">本周</button>
+            <button type="button" data-range="month" class="active">本月</button>
+            <button type="button" data-range="30">近30天</button>
+            <button type="button" data-range="year">本年</button>
+            <button type="button" data-range="custom">自定义</button>
+          </div>
+          <div class="dashboard-custom-range hidden" id="dashboard-custom-range">
+            <label class="field">
+              <span>开始日期</span>
+              <input type="date" id="dashboard-start" />
+            </label>
+            <label class="field">
+              <span>结束日期</span>
+              <input type="date" id="dashboard-end" />
+            </label>
+          </div>
+          <label class="field dashboard-cost-field">
+            <span>每颗参考成本（元）</span>
+            <input type="number" id="dashboard-cost" min="0" step="0.001" value="0.02" />
+          </label>
+          <span class="dashboard-range-label" id="dashboard-range-label">--</span>
+          <div class="guide-card-actions">
+            <button class="secondary-button" id="export-dashboard-report">
+              <i data-lucide="file-text"></i>
+              导出 PDF 报告
+            </button>
+            <button class="ghost-button" id="export-dashboard-csv">
+              <i data-lucide="download"></i>
+              导出明细
+            </button>
+          </div>
+        </div>
+
+        <div class="dashboard-calendar-layout">
+          <section class="dashboard-calendar-section">
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">日历</span>
+                <h2 id="dashboard-calendar-title">--</h2>
+              </div>
+              <div class="dashboard-calendar-controls">
+                <button class="icon-button" id="dashboard-calendar-prev" title="上个月">
+                  <i data-lucide="chevron-left"></i>
+                </button>
+                <button class="icon-button" id="dashboard-calendar-next" title="下个月">
+                  <i data-lucide="chevron-right"></i>
+                </button>
+              </div>
+            </div>
+            <div class="dashboard-calendar-weekdays">
+              <span>日</span>
+              <span>一</span>
+              <span>二</span>
+              <span>三</span>
+              <span>四</span>
+              <span>五</span>
+              <span>六</span>
+            </div>
+            <div class="dashboard-calendar-grid" id="dashboard-calendar"></div>
+            <div class="dashboard-calendar-legend">
+              <span><i class="calendar-activity-mark"></i>有拼豆记录</span>
+              <span>点击两个日期选择区间</span>
+            </div>
+          </section>
+
+          <aside class="dashboard-quote-panel">
+            <div class="dashboard-note-head">
+              <div class="section-head compact">
+                <div>
+                  <span class="eyebrow">拼豆小记</span>
+                  <h2>给今天留一点余量</h2>
+                </div>
+              </div>
+              <div class="dashboard-note-tabs" id="dashboard-note-tabs" role="tablist" aria-label="拼豆小记内容">
+                <button
+                  type="button"
+                  class="active"
+                  data-note-pane="daily"
+                  role="tab"
+                  aria-selected="true"
+                >
+                  <i data-lucide="globe-2"></i>
+                  今日任务
+                </button>
+                <button type="button" data-note-pane="quote" role="tab" aria-selected="false">
+                  <i data-lucide="quote"></i>
+                  金句
+                </button>
+              </div>
+            </div>
+
+            <div class="dashboard-note-pane active" data-note-pane="daily">
+              <div class="daily-task-heading">
+                <span><i data-lucide="gamepad-2"></i>地球 Online</span>
+                <strong id="dashboard-task-progress">0 / 4</strong>
+              </div>
+              <div class="daily-task-date" id="dashboard-task-date">今日任务已发布</div>
+              <div class="daily-task-list" id="dashboard-task-list"></div>
+              <p class="daily-task-note">每天自动换一组，勾选状态只保存在当前浏览器。</p>
+            </div>
+
+            <div class="dashboard-note-pane" data-note-pane="quote">
+              <blockquote id="dashboard-quote">千里之行，始于足下。</blockquote>
+              <div class="dashboard-quote-author" id="dashboard-quote-author">老子</div>
+              <p class="dashboard-quote-translation hidden" id="dashboard-quote-translation"></p>
+              <button class="ghost-button dashboard-quote-button" id="dashboard-new-quote">
+                <i data-lucide="refresh-cw"></i>
+                换一句
+              </button>
+            </div>
+
+            <div class="dashboard-today">
+              <span class="eyebrow">今日记录</span>
+              <div class="dashboard-today-row"><span>用豆</span><strong id="dashboard-today-use">0</strong></div>
+              <div class="dashboard-today-row"><span>增补</span><strong id="dashboard-today-add">0</strong></div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="dashboard-metrics" id="dashboard-metrics"></div>
+
+        <div class="dashboard-charts">
+          <section class="dashboard-chart-section">
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">趋势</span>
+                <h2>用豆与增补变化</h2>
+              </div>
+              <span class="section-note" id="dashboard-trend-caption">--</span>
+            </div>
+            <div class="dashboard-line-chart" id="dashboard-line-chart"></div>
+          </section>
+          <section class="dashboard-chart-section">
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">排行</span>
+                <h2>色号使用排行</h2>
+              </div>
+              <span class="section-note">Top 8</span>
+            </div>
+            <div class="dashboard-color-ranking" id="dashboard-color-ranking"></div>
+          </section>
+        </div>
+
+        <section class="dashboard-detail-section">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">明细</span>
+              <h2>时间范围内的流水</h2>
+            </div>
+            <span class="section-note" id="dashboard-detail-count">0 条</span>
+          </div>
+          <div class="table-shell dashboard-table-shell">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>类型</th>
+                  <th>色号</th>
+                  <th>数量</th>
+                  <th>拼图 / 用途</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-detail-body">
+                <tr><td colspan="5" class="empty-row">当前时间范围内没有记录</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section class="flow-next" aria-label="后续操作">
+          <div class="flow-next-copy">
+            <span class="eyebrow">继续使用</span>
+            <h2>持续记录，拼豆里程会自动生长</h2>
+            <p>回到计算器记录下一张图，或检查补货清单，开始下一轮库存维护。</p>
+          </div>
+          <div class="flow-next-actions">
+            <button class="primary-button" data-guide-go="calculator">
+              <i data-lucide="calculator"></i>
+              继续记录用豆
+            </button>
+            <button class="secondary-button" data-guide-go="restock">
+              <i data-lucide="shopping-basket"></i>
+              查看补货清单
+            </button>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="view-guide">
+        <div class="view-head">
+          <div>
+            <span class="eyebrow">从这里开始</span>
+            <h1>使用指南</h1>
+            <p>按推荐动线完成期初盘点、拼豆记录、里程查看、补货和数据备份。</p>
+          </div>
+        </div>
+
+        <nav class="flow-map" aria-label="推荐使用动线">
+          <span class="flow-map-label">推荐动线</span>
+          <button type="button" class="flow-map-step" data-guide-go="warehouse">
+            <span>01</span>
+            <strong>建立库存</strong>
+          </button>
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+          <button type="button" class="flow-map-step" data-guide-go="calculator">
+            <span>02</span>
+            <strong>记录用豆</strong>
+          </button>
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+          <button type="button" class="flow-map-step" data-guide-go="dashboard">
+            <span>03</span>
+            <strong>查看里程</strong>
+          </button>
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+          <button type="button" class="flow-map-step" data-guide-go="restock">
+            <span>04</span>
+            <strong>按需补货</strong>
+          </button>
+        </nav>
+
+        <div class="guide-layout">
+          <div class="guide-main">
+            <section class="guide-section">
+              <div class="section-head">
+                <div>
+                  <span class="eyebrow">快速开始</span>
+                  <h2>四步完成日常记录</h2>
+                </div>
+              </div>
+              <div class="guide-steps">
+                <article class="guide-step">
+                  <span class="step-number">1</span>
+                  <div>
+                    <h3>填期初库存</h3>
+                    <p>在仓库页填写每个色号现有数量，也可以用“批量导入期初”一次填写多个色号。</p>
+                    <div class="tag-row">
+                      <span>+500 / -500</span>
+                      <span>批量导入</span>
+                    </div>
+                  </div>
+                </article>
+                <article class="guide-step">
+                  <span class="step-number">2</span>
+                  <div>
+                    <h3>记录拼豆用</h3>
+                    <p>选择“拼豆用”，搜索色号，填写精确用量，确认后仓库自动扣减。</p>
+                    <div class="tag-row">
+                      <span>精确数量</span>
+                      <span>自动扣减</span>
+                    </div>
+                  </div>
+                </article>
+                <article class="guide-step">
+                  <span class="step-number">3</span>
+                  <div>
+                    <h3>记录后续增补</h3>
+                    <p>补货或盘点修正时选择“后续增补”，可使用快捷按钮快速增加库存。</p>
+                    <div class="tag-row">
+                      <span>+500</span>
+                      <span>+1000</span>
+                      <span>-500</span>
+                    </div>
+                  </div>
+                </article>
+                <article class="guide-step">
+                  <span class="step-number">4</span>
+                  <div>
+                    <h3>查看补货清单</h3>
+                    <p>低于或等于自定义预警阈值的色号会自动出现，点击“去增补”可直接带入计算器。</p>
+                    <div class="tag-row">
+                      <span>预警阈值可设置</span>
+                      <span>一键增补</span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <section class="guide-section">
+              <div class="section-head">
+                <div>
+                  <span class="eyebrow">拼豆里程</span>
+                  <h2>查看统计并导出报告</h2>
+                </div>
+                <span class="section-note">日历 / 今日任务 / 金句 / PDF / CSV</span>
+              </div>
+              <div class="guide-steps">
+                <article class="guide-step">
+                  <span class="step-number">1</span>
+                  <div>
+                    <h3>用日历选择区间</h3>
+                    <p>有拼豆记录的日期会自动画圈。点击两个日期，就能直接选择统计区间。</p>
+                  </div>
+                </article>
+                <article class="guide-step">
+                  <span class="step-number">2</span>
+                  <div>
+                    <h3>查看里程数据</h3>
+                    <p>
+                      统计拼图数量、用豆数量、补充数量和参考成本；右侧“拼豆小记”可切换地球
+                      Online 今日任务与中英文金句。
+                    </p>
+                  </div>
+                </article>
+                <article class="guide-step">
+                  <span class="step-number">3</span>
+                  <div>
+                    <h3>看趋势和排行</h3>
+                    <p>查看用豆与增补趋势、色号使用排行，以及当前时间范围内的流水明细。</p>
+                  </div>
+                </article>
+                <article class="guide-step">
+                  <span class="step-number">4</span>
+                  <div>
+                    <h3>导出报告</h3>
+                    <p>点击“导出 PDF 报告”，在浏览器打印窗口选择“另存为 PDF”；也可以导出明细 CSV。</p>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <section class="guide-section">
+              <div class="section-head">
+                <div>
+                  <span class="eyebrow">批量录入</span>
+                  <h2>一张拼图很多色时这样填</h2>
+                </div>
+                <span class="section-note">支持空格、逗号或 Tab</span>
+              </div>
+              <div class="import-demo">
+                <div class="import-demo-copy">
+                  <h3>从图纸软件复制色号和数量</h3>
+                  <p>
+                    在计算器页点击“批量导入”，每行放一个颜色。拼豆用必须带精确数量；后续增补可以只填色号并使用默认数量。
+                  </p>
+                  <div class="tag-row">
+                    <span>A1 500</span>
+                    <span>A2,1200</span>
+                    <span>B5 300</span>
+                  </div>
+                </div>
+                <pre class="code-example"><code>拼豆用：
+A1 500
+A2 1200
+B5 300
+
+后续增补：
+A1
+A2
+B1</code></pre>
+              </div>
+            </section>
+
+            <section class="guide-section">
+              <div class="section-head">
+                <div>
+                  <span class="eyebrow">手机端</span>
+                  <h2>不同系统的使用与保存方法</h2>
+                </div>
+              </div>
+              <div class="platform-list">
+                <details class="platform-details" open>
+                  <summary>
+                    <strong>iPhone / iPad</strong>
+                    <small>iOS / iPadOS</small>
+                    <i data-lucide="chevron-down"></i>
+                  </summary>
+                  <div class="platform-content">
+                    <h3>打开方法</h3>
+                    <ol>
+                      <li>把整个“网页版”文件夹保存到“文件”App，例如“我的 iPhone > 拼豆相关”。</li>
+                      <li>在文件 App 中点击 <code>index.html</code>，选择用 Safari 打开。</li>
+                      <li>如果直接打开无效，长按文件，选择“共享”，再用 Safari 打开。</li>
+                    </ol>
+                    <h3>保存方法</h3>
+                    <ol>
+                      <li>在网页里记录库存后，点击右上角“备份”。</li>
+                      <li>把导出的 JSON 文件保存到“文件”或 iCloud Drive。</li>
+                      <li>换设备时，在新设备打开网页，点击“导入”选择 JSON 备份。</li>
+                    </ol>
+                    <div class="platform-note">
+                      建议使用 Safari 或 Chrome。微信、QQ 等内置浏览器可能无法稳定保存本地数据，不建议用于正式记录。
+                    </div>
+                  </div>
+                </details>
+
+                <details class="platform-details">
+                  <summary>
+                    <strong>Android 手机 / 平板</strong>
+                    <small>Chrome / Edge / 三星浏览器</small>
+                    <i data-lucide="chevron-down"></i>
+                  </summary>
+                  <div class="platform-content">
+                    <h3>打开方法</h3>
+                    <ol>
+                      <li>把“网页版”文件夹放到“下载”或“文档/拼豆相关”。</li>
+                      <li>打开系统文件管理，点击 <code>index.html</code>。</li>
+                      <li>选择 Chrome、Edge 或其他现代浏览器打开。</li>
+                    </ol>
+                    <h3>保存方法</h3>
+                    <ol>
+                      <li>使用网页后点击“备份”，备份文件默认会下载到浏览器下载目录。</li>
+                      <li>把 JSON 备份移动到 Documents 文件夹或云盘，例如 Google Drive、百度网盘。</li>
+                      <li>浏览器支持时，可以通过菜单“添加到主屏幕”创建快捷入口。</li>
+                    </ol>
+                    <div class="platform-note">
+                      本地文件在部分浏览器中不能添加到主屏幕。如果需要更像 App 的体验，建议后续把网页部署到静态网站。
+                    </div>
+                  </div>
+                </details>
+
+                <details class="platform-details">
+                  <summary>
+                    <strong>HarmonyOS / 华为设备</strong>
+                    <small>华为浏览器 / 文件管理</small>
+                    <i data-lucide="chevron-down"></i>
+                  </summary>
+                  <div class="platform-content">
+                    <h3>打开方法</h3>
+                    <ol>
+                      <li>把“网页版”文件夹保存到设备本地存储或华为云盘。</li>
+                      <li>在“文件管理”里点击 <code>index.html</code>，选择华为浏览器打开。</li>
+                      <li>如果浏览器没有直接打开，先选择“用其他应用打开”，再选浏览器。</li>
+                    </ol>
+                    <h3>保存方法</h3>
+                    <ol>
+                      <li>使用网页后点击右上角“备份”。</li>
+                      <li>把 JSON 备份保存到“文件管理”的文档目录，再上传到华为云盘。</li>
+                      <li>需要恢复时，打开网页，点击“导入”，选择之前保存的 JSON 文件。</li>
+                    </ol>
+                    <div class="platform-note">
+                      不建议把数据只保存在浏览器缓存里。换手机、清理缓存或重装浏览器前，请先导出备份。
+                    </div>
+                  </div>
+                </details>
+
+                <details class="platform-details">
+                  <summary>
+                    <strong>所有手机通用保存规则</strong>
+                    <small>推荐做法</small>
+                    <i data-lucide="chevron-down"></i>
+                  </summary>
+                  <div class="platform-content">
+                    <ul>
+                      <li>网页数据保存在当前浏览器本地，不会自动同步到其它设备。</li>
+                      <li>换设备、换浏览器、清理缓存前，一定先导出 JSON 备份。</li>
+                      <li>整个“网页版”文件夹要一起保存，不要只单独移动 <code>index.html</code>。</li>
+                      <li>尽量不要修改文件夹路径，否则浏览器可能认为这是一个新的页面，原来的数据不会自动显示。</li>
+                      <li>手机端如果发现数据无法稳定保存，优先使用“备份/导入”，并保存到系统文件或云盘。</li>
+                    </ul>
+                  </div>
+                </details>
+              </div>
+            </section>
+
+            <section class="guide-section">
+              <div class="section-head">
+                <div>
+                  <span class="eyebrow">关于网页版</span>
+                  <h2>为什么发布在 GitHub Pages</h2>
+                </div>
+              </div>
+              <p>
+                把网页发布到 GitHub Pages，是为了让你在手机、平板或电脑上通过同一个网址直接打开，不需要反复传输整个文件夹。GitHub
+                只托管网页代码，不会保存或同步你的库存数据；库存仍保存在每一台设备自己的浏览器中。
+              </p>
+            </section>
+          </div>
+
+          <aside class="guide-side">
+            <section class="guide-card">
+              <div class="section-head compact">
+                <div>
+                  <span class="eyebrow">快捷操作</span>
+                  <h2>数字输入方式</h2>
+                </div>
+              </div>
+              <table class="shortcut-table">
+                <tbody>
+                  <tr><th>期初库存</th><td><kbd>-500</kbd><kbd>+500</kbd></td></tr>
+                  <tr><th>拼豆用</th><td>填写精确数量</td></tr>
+                  <tr><th>后续增补</th><td><kbd>+500</kbd><kbd>+1000</kbd><kbd>+2000</kbd><kbd>-500</kbd></td></tr>
+                  <tr><th>批量导入</th><td>每行：色号 + 数量</td></tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section class="guide-card">
+              <div class="section-head compact">
+                <div>
+                  <span class="eyebrow">数据安全</span>
+                  <h2>备份与恢复</h2>
+                </div>
+              </div>
+              <p>数据保存在当前浏览器本地。换电脑、清理浏览器数据前，请先导出 JSON 备份。</p>
+              <div class="guide-card-actions">
+                <button class="secondary-button" id="guide-export-btn">
+                  <i data-lucide="download"></i>
+                  导出备份
+                </button>
+                <button class="ghost-button" id="guide-import-btn">
+                  <i data-lucide="upload"></i>
+                  导入备份
+                </button>
+              </div>
+            </section>
+
+            <section class="guide-card note-card">
+              <div class="section-head compact">
+                <div>
+                  <span class="eyebrow">注意事项</span>
+                  <h2>使用提醒</h2>
+                </div>
+              </div>
+              <ul>
+                <li>网页版和 Excel 数据不会自动同步。</li>
+                <li>清除浏览器数据可能导致记录丢失。</li>
+                <li>手机端建议使用系统浏览器，不要用微信或 QQ 内置浏览器保存数据。</li>
+                <li>换设备前先导出 JSON 备份。</li>
+                <li>颜色值是屏幕近似参考，实物以批次和色卡为准。</li>
+              </ul>
+            </section>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span class="footer-title">MARD 221 拼豆管理</span>
+      <span class="footer-separator" aria-hidden="true"></span>
+      <span class="credit" aria-label="By Christy Deng">
+        <span class="credit-by">By</span>
+        <span class="credit-name">Christy Deng</span>
+      </span>
+    </footer>
+
+    <div class="toast" id="toast"></div>
+    <div class="modal-root" id="modal-root"></div>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "mard-221-bead-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MARD 221 拼豆库存管理本地复刻",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test --test-isolation=none"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": { "jsdom": "^26.1.0" }
+}
